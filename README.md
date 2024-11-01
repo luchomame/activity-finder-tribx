@@ -5,7 +5,10 @@
 
 #### Data Server Tier
 ###### Sample Data Size
-25+ million New york city public events records from 2009-2024.  
+25+ million New york city public events records from 2009-2024. 
+[NYC Permitted Event Data](https://data.cityofnewyork.us/City-Government/NYC-Permitted-Event-Information-Historical/bkfu-528j/explore/query/SELECT%0A%20%20%60event_id%60%2C%0A%20%20%60event_name%60%2C%0A%20%20%60start_date_time%60%2C%0A%20%20%60end_date_time%60%2C%0A%20%20%60event_agency%60%2C%0A%20%20%60event_type%60%2C%0A%20%20%60event_borough%60%2C%0A%20%20%60event_location%60%2C%0A%20%20%60event_street_side%60%2C%0A%20%20%60street_closure_type%60%2C%0A%20%20%60community_board%60%2C%0A%20%20%60police_precinct%60/page/aggregate)
+
+  
 
 ###### Data Ingestion
 The data ingestion process begins by loading raw CSV files, which may be mounted or stored in a bucket. This design leverages few ***innovations*** to optimize data ingestion and preparation:
@@ -51,7 +54,7 @@ CREATE OR REPLACE TABLE events_raw_data AS SELECT "Event Name" AS event_name,
 
 2. ***Dynamic Partitions:*** Partitions are created based on city and year combinations from the raw data, allowing for quicker API responses. Data server based on user request would detect partition and return records. 
 
-3. ***Deriving Latitude/Longitude from Event Address:*** : Unique addresses are batch-processed to obtain latitude and longitude, which are cached to avoid duplicate requests. This lat/long data enables efficient retrieval of events within a specified radius using the Haversine formula. We will also need to develop an in DB function for Haversine distance. Using Python library would make it out of process. 
+3. ***Deriving Latitude/Longitude from Event Address:*** : Unique addresses are batch-processed to obtain latitude and longitude, which are cached to avoid duplicate requests. This lat/long data enables efficient retrieval of events within a specified radius using the Haversine formula. We will also need to develop an in DB function for Haversine distance. Using Python library would make it out of process and wont be performant. 
 
 ###### NLP Pipeline
 ***Events Tagging***: The process of event tagging involves classifying events into various tags : Family , Outdoors & Nature , Movies & Theater, Festival , Games & Recreation , History & Culture, Science ,Cooking & Baking. As part of finding relevant labels/tags for each event we are relying on event_name or event_description. We plan to train a Deep Neural network for this classification.
