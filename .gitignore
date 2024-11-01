@@ -1,0 +1,4 @@
+
+*.pyc
+*.db
+dataserver/data/NYC_Permitted_Event_Information_-_Historical_20241028.csv

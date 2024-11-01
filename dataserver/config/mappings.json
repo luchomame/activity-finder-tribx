@@ -1,0 +1,17 @@
+{
+    "rawDataCSV": "data/NYC_Permitted_Event_Information_-_Historical_20241028.csv",
+    "city": "New York",
+    "state": "New York",
+    "csvMapping": [
+      {"eventName": "Event Name", "udf": null},
+      {"eventDesc": "Event Name", "udf": null},
+      {"eventType": "Event Type", "udf": null},
+      {"eventStartTime": "Start Date/Time", "udf": null},
+      {"eventEndTime": "End Date/Time", "udf": null},
+      {"eventBorough": "Event Borough", "udf": null},
+      {"eventCity": null, "udf": null},
+      {"eventState": null, "udf": null},
+      {"eventZipCode": null, "udf": null},
+      {"eventAddress": "Event Location" ,"udf": "SPLIT_PART(\"Event Location\",':',1)"}
+    ]
+  }
