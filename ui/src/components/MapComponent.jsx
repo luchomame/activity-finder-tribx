@@ -6,6 +6,7 @@ import MapMenu from "./MapMenu";
 import * as turf from "@turf/turf";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "../css/rain.css";
+import "../css/mapComponent.css";
 
 // couldn't get .env to work. react requires one thing, vie the other. driving me fucking nuts.
 mapboxgl.accessToken =
@@ -132,6 +133,13 @@ const MapComponent = () => {
             `)
           )
           .addTo(map);
+
+        marker.getElement().addEventListener("mouseenter", () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        marker.getElement().addEventListener("mouseleave", () => {
+          map.getCanvas().style.cursor = "";
+        });
 
         newMarkers.push(marker);
       }
