@@ -1,6 +1,10 @@
 /* src/index.css */
+@import "leaflet/dist/leaflet.css";
 
-body, html, #root, .App {
+body,
+html,
+#root,
+.App {
   margin: 0;
   padding: 0;
   width: 100%;

@@ -1,4 +1,9 @@
 /* MapComponent.css */
+.map-component-parent {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
 .map-container {
   flex-grow: 1;
   transition: margin-left 0.3s ease; /* Smooth transition effect */
