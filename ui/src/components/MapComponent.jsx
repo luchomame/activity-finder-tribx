@@ -5,8 +5,8 @@ import Sidebar from "./Sidebar";
 import MapMenu from "./MapMenu";
 import * as turf from "@turf/turf";
 import "mapbox-gl/dist/mapbox-gl.css";
-import "../css/rain.css";
-import "../css/mapComponent.css";
+import "../css/Rain.css";
+import "../css/MapComponent.css";
 
 // couldn't get .env to work. react requires one thing, vie the other. driving me fucking nuts.
 mapboxgl.accessToken =
@@ -14,16 +14,18 @@ mapboxgl.accessToken =
 
 const MapComponent = () => {
   const mapContainerRef = useRef(null);
-  // all the filters
+  const userPosition = [-0.1, 51.504]; //longitude, latitude cause mapbox is weird
+
   const [showFilters, setShowFilters] = useState(false);
   const [selectedType, setSelectedType] = useState("All");
   const [selectedDate, setSelectedDate] = useState("");
   const [maxDistance, setMaxDistance] = useState(10);
   const [selectedWeather, setSelectedWeather] = useState("All");
-  // adding rain animation
-  const [showRain, setShowRain] = useState(true);
+  const [showRain, setShowRain] = useState(true); // adding rain animation
+  const [map, setMap] = useState(null);
+  const [markers, setMarkers] = useState([]);
 
-  // toggle filters
+  ////////////////////////// Filters! //////////////////////////
   const toggleFilters = () => setShowFilters((prev) => !prev);
 
   const clearFilters = () => {
@@ -33,11 +35,7 @@ const MapComponent = () => {
     setSelectedWeather("All");
   };
 
-  const userPosition = [-0.1, 51.504]; //longitude, latitude cause mapbox is weird
-  const [map, setMap] = useState(null);
-  const [markers, setMarkers] = useState([]);
-
-  // rain toggle
+  ////////////////////////// Rain! //////////////////////////
   const toggleRain = () => {
     setShowRain((prev) => !prev);
     if (!showRain) {
@@ -61,7 +59,7 @@ const MapComponent = () => {
   };
 
   ////////////////////////// Effects! //////////////////////////
-  // map init, user marker placement, and rain effect
+  // map init and user marker placement
   useEffect(() => {
     const initializeMap = () => {
       const mapInstance = new mapboxgl.Map({
@@ -103,8 +101,8 @@ const MapComponent = () => {
 
     seedData.forEach((event) => {
       // calculate distance between user and event
-      // NEED TO FLIP!!!!!!!!!!!!!!!!!! mapbox flip sit
-      const coords = [event.coordinates[1], event.coordinates[0]];
+      const coords = [event.coordinates[1], event.coordinates[0]]; // flip to long, lat for mapbox
+
       const from = turf.point(userPosition);
       const to = turf.point(coords);
       const distance = turf.distance(from, to, { units: "miles" });
@@ -148,13 +146,13 @@ const MapComponent = () => {
     setMarkers(newMarkers);
   }, [map, maxDistance, selectedType, selectedDate, selectedWeather]);
 
+  ////////////////////////// Rendering! //////////////////////////
   return (
     <div style={{ position: "relative", width: "100%", height: "100vh" }}>
       {showRain && (
         <>
           <div
-            className="rain-overlay"
-            style={{ display: showRain ? "block" : "none" }}
+            className={`rain-overlay ${showRain ? "show" : "default"}`}
           ></div>
 
           <div className="rain front-row"></div>
@@ -190,13 +188,7 @@ const MapComponent = () => {
       {/* transition sidebar  */}
       <div
         ref={mapContainerRef}
-        style={{
-          flexGrow: 1,
-          transition: "margin-left 0.3s ease", // Smooth transition effect
-          marginLeft: showFilters ? "250px" : "0", // Shift map to the right when sidebar is open
-          height: "100vh",
-          width: "100%",
-        }}
+        className={`map-container ${showFilters ? "shifted" : "default"}`}
       ></div>
     </div>
   );

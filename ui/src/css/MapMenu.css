@@ -1,0 +1,28 @@
+/* MapMenu.css */
+.map-menu {
+  position: absolute;
+  top: 20;
+  left: 20;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10;
+  padding: 10px 5px;
+}
+
+.menu-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding-bottom: 10px;
+}
+
+.icon {
+  font-size: 24px;
+  color: #333;
+}
+
+.selected {
+  color: #0077b6;
+}

@@ -1,4 +1,4 @@
-/* Rain Animation */
+/* rain animation */
 .rain {
   position: absolute;
   top: 0;
@@ -35,7 +35,7 @@
   animation: splat 1s linear infinite;
 }
 
-/* Dark overlay for rain effect */
+/* dark overlay for rain effect */
 .rain-overlay {
   position: absolute;
   top: 0;
@@ -45,6 +45,16 @@
   background-color: rgba(0, 0, 0, 0.171);
   z-index: 9;
   pointer-events: none;
+}
+
+/* controls transition when sidebar open */
+.rain-overlay.show {
+  display: "block";
+}
+
+/* controls transition when sidebar closed */
+.rain-overlay.default {
+  display: "none";
 }
 
 @keyframes drop {

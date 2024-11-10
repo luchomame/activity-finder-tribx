@@ -1,3 +1,21 @@
+/* MapComponent.css */
+.map-container {
+  flex-grow: 1;
+  transition: margin-left 0.3s ease; /* Smooth transition effect */
+  height: 100vh;
+  width: 100%;
+}
+
+/* controls transition when sidebar open */
+.map-container.shifted {
+  margin-left: 250px;
+}
+
+/* controls transition when sidebar closed */
+.map-container.default {
+  margin-left: 0;
+}
+
 .mapboxgl-marker {
   cursor: pointer;
 }

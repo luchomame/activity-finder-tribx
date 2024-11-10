@@ -1,4 +1,4 @@
-// src/FilterMenu.jsx
+// src/MapMenu.jsx
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -7,69 +7,29 @@ import {
   faCog,
   faUmbrella,
 } from "@fortawesome/free-solid-svg-icons";
+import "../css/MapMenu.css";
 
 const MapMenu = ({ onToggle, showFilters, toggleRain, isRaining }) => {
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 20,
-        left: 20,
-        zIndex: 3,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 10,
-      }}
-    >
+    <div className="map-menu">
       {!showFilters && (
         <>
-          <button
-            onClick={onToggle}
-            style={{ background: "none", border: "none", cursor: "pointer" }}
-          >
-            <FontAwesomeIcon
-              icon={faBars}
-              style={{ fontSize: 24, color: "#333" }}
-            />
+          <button className="menu-button" onClick={onToggle}>
+            <FontAwesomeIcon icon={faBars} className="icon" />
           </button>
-          <button
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            <FontAwesomeIcon
-              icon={faStar}
-              style={{ fontSize: 24, color: "#333" }}
-            />
+          <button className="menu-button">
+            <FontAwesomeIcon icon={faStar} className="icon" />
           </button>
-          <button
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            <FontAwesomeIcon
-              icon={faCog}
-              style={{ fontSize: 24, color: "#333" }}
-            />
+          <button className="menu-button">
+            <FontAwesomeIcon className="icon" icon={faCog} />
           </button>
 
           {/*  toggle Rain!! */}
-          <button
-            onClick={toggleRain}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
+          <button onClick={toggleRain} className="menu-button">
+            {" "}
             <FontAwesomeIcon
               icon={faUmbrella}
-              style={{ fontSize: 24, color: isRaining ? "#0077b6" : "#333" }}
+              className={`icon ${isRaining ? "selected" : ""}`}
               title={isRaining ? "Stop Rain" : "Start Rain"}
             />
           </button>
