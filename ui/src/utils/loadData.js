@@ -1,5 +1,5 @@
 // utils/loadData.js
-import { seedData } from "../data";
+import { seedData } from "../data.js";
 
 export const formatGeoJSON = () => {
   return seedData.map((event) => ({

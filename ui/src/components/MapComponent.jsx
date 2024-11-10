@@ -3,11 +3,10 @@ import mapboxgl from "mapbox-gl";
 import { formatGeoJSON } from "../utils/loadData";
 import Sidebar from "./Sidebar";
 import MapMenu from "./MapMenu";
-import * as turf from "@turf/turf";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "../css/Rain.css";
 import "../css/MapComponent.css";
-import { initMap } from "../utils/initMap";
+import { initMap, getFilteredGeoJSON } from "../utils/mapLogic";
 // couldn't get .env to work. react requires one thing, vie the other. driving me fucking nuts.
 mapboxgl.accessToken =
   "pk.eyJ1IjoibHVjaG9tYW1lIiwiYSI6ImNtMzh1aDhzODBrOGgyam45NGxkMG1sNXUifQ.cWyumaMAvhuPX18bmkkWpQ";
@@ -84,41 +83,22 @@ const MapComponent = () => {
     if (showRain) makeItRain();
   }, [showRain]);
 
-  // TODO: need to get filtering working with above loading of data code
   // filter markers based on user inputs
   useEffect(() => {
     if (!map) return;
 
-    const getFilteredGeoJSON = () => {
-      const filteredEvents = seedData.filter((event) => {
-        const coords = event.geometry.coordinates;
-        const { eventType, weather, startTime } = event.properties;
-
-        // calculate distance
-        const from = turf.point(userPosition);
-        const to = turf.point(coords);
-        const distance = turf.distance(from, to, { units: "miles" });
-
-        // apply filters
-        return (
-          distance <= maxDistance &&
-          (selectedType === "All" || eventType === selectedType) &&
-          (selectedWeather === "All" || weather === selectedWeather) &&
-          (!selectedDate ||
-            new Date(startTime).toDateString() ===
-              new Date(selectedDate).toDateString())
-        );
-      });
-
-      return {
-        type: "FeatureCollection",
-        features: filteredEvents,
-      };
-    };
+    const filteredJson = getFilteredGeoJSON(
+      seedData,
+      maxDistance,
+      selectedType,
+      selectedWeather,
+      selectedDate,
+      userPosition
+    );
 
     // update source with filtered data
     if (map.isStyleLoaded() && map.getSource("events")) {
-      map.getSource("events").setData(getFilteredGeoJSON());
+      map.getSource("events").setData(filteredJson);
     }
 
     // update mouse cursor on hover
