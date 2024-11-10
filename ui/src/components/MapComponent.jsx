@@ -7,7 +7,8 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "../css/Rain.css";
 import "../css/MapComponent.css";
 import { initMap, getFilteredGeoJSON } from "../utils/mapLogic";
-// couldn't get .env to work. react requires one thing, vie the other. driving me fucking nuts.
+
+// couldn't get .env to work. react requires one thing, vite the other. driving me fucking nuts.
 mapboxgl.accessToken =
   "pk.eyJ1IjoibHVjaG9tYW1lIiwiYSI6ImNtMzh1aDhzODBrOGgyam45NGxkMG1sNXUifQ.cWyumaMAvhuPX18bmkkWpQ";
 

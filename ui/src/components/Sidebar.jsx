@@ -1,5 +1,5 @@
 // src/Sidebar.jsx
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import "../css/Sidebar.css";
@@ -17,9 +17,31 @@ const Sidebar = ({
   setSelectedWeather,
   clearFilters,
 }) => {
+  const sidebarRef = useRef(null);
+
+  // Function to handle clicks outside the sidebar
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
+        toggleFilters();
+      }
+    };
+
+    if (showFilters) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+
+    // Cleanup on unmount or when showFilters changes
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showFilters, toggleFilters]);
+
   return (
-    <div className={`sidebar ${showFilters ? "open" : ""}`}>
-      {/* close button */}
+    <div ref={sidebarRef} className={`sidebar ${showFilters ? "open" : ""}`}>
+      {/* Close button */}
       <button
         onClick={toggleFilters}
         style={{
@@ -34,7 +56,7 @@ const Sidebar = ({
         <FontAwesomeIcon icon={faTimes} className="icon" />
       </button>
 
-      {/* filter content */}
+      {/* Filter content */}
       {showFilters && (
         <div>
           <h3>Filters</h3>
@@ -70,7 +92,6 @@ const Sidebar = ({
             <option value="100">100 miles</option>
           </select>
 
-          {/* here for the vibes. but forecasted weather not needed */}
           <label>Forecasted Weather:</label>
           <select
             value={selectedWeather}

@@ -119,6 +119,12 @@ export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
             <p><strong>Start Time:</strong> ${startTime}</p>
             <p><strong>End Time:</strong> ${endTime}</p>
             <p><strong>Weather:</strong> ${weather}</p>
+            <p><strong>Distance:</strong> ${turf
+              .distance(turf.point(userPosition), turf.point(coordinates), {
+                units: "miles",
+              })
+              .toFixed(2)
+              .toString()} miles</p>
           `
         )
         .addTo(mapInstance);

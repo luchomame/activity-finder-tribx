@@ -17,7 +17,6 @@ export const fetchEvents = async (boundary, userLocation, datetime) => {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
-    // Parse and return the JSON response
     const data = await response.json();
     // transform coordinates to [longitude, latitude] format
     data.events = data.events.map((event) => ({
@@ -33,7 +32,7 @@ export const fetchEvents = async (boundary, userLocation, datetime) => {
 };
 
 const userPosition = [-0.1, 51.504]; //longitude, latitude cause mapbox is weird
-// get datetime in ISO format for 2024-11-05T10:00:00
+// testing should return 2 items
 const datetime = "2024-11-05T10:00:00";
 
 const boundingBox = getBoundingBox(userPosition, 100, true);
