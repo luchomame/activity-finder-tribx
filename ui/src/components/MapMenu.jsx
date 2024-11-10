@@ -6,10 +6,17 @@ import {
   faStar,
   faCog,
   faUmbrella,
+  faLocation,
 } from "@fortawesome/free-solid-svg-icons";
 import "../css/MapMenu.css";
 
-const MapMenu = ({ onToggle, showFilters, toggleRain, isRaining }) => {
+const MapMenu = ({
+  onToggle,
+  showFilters,
+  toggleRain,
+  isRaining,
+  locateUser,
+}) => {
   return (
     <div className="map-menu">
       {!showFilters && (
@@ -33,6 +40,11 @@ const MapMenu = ({ onToggle, showFilters, toggleRain, isRaining }) => {
               title={isRaining ? "Stop Rain" : "Start Rain"}
             />
           </button>
+
+          {/* Locate Me Button */}
+          <div onClick={locateUser} className="locate-me-button ">
+            <FontAwesomeIcon icon={faLocation} className="locate-me-icon" />
+          </div>
         </>
       )}
     </div>

@@ -26,3 +26,26 @@
 .selected {
   color: #0077b6;
 }
+.locate-me-button {
+  position: fixed;
+  bottom: 5%;
+  left: 93%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.555);
+  width: 40px;
+  height: 40px;
+  z-index: 100;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.locate-me-icon {
+  color: #00a2ff;
+}
+
+/* .locate-me-button:hover {
+  background-color: #abadaf;
+} */

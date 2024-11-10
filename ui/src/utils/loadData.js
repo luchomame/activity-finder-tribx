@@ -1,3 +1,4 @@
+// utils/loadData.js
 import { seedData } from "../data";
 
 export const formatGeoJSON = () => {

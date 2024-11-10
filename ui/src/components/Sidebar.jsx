@@ -34,7 +34,7 @@ const Sidebar = ({
         <FontAwesomeIcon icon={faTimes} className="icon" />
       </button>
 
-      {/* Filter content */}
+      {/* filter content */}
       {showFilters && (
         <div>
           <h3>Filters</h3>

@@ -7,7 +7,7 @@ import * as turf from "@turf/turf";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "../css/Rain.css";
 import "../css/MapComponent.css";
-
+import { initMap } from "../utils/initMap";
 // couldn't get .env to work. react requires one thing, vie the other. driving me fucking nuts.
 mapboxgl.accessToken =
   "pk.eyJ1IjoibHVjaG9tYW1lIiwiYSI6ImNtMzh1aDhzODBrOGgyam45NGxkMG1sNXUifQ.cWyumaMAvhuPX18bmkkWpQ";
@@ -44,7 +44,7 @@ const MapComponent = () => {
     }
   };
 
-  // Rain effect function
+  // rain effect function
   const makeItRain = () => {
     const rainContainer = document.querySelector(".rain.front-row");
     if (rainContainer) {
@@ -59,154 +59,23 @@ const MapComponent = () => {
     }
   };
 
+  // locate me button
+  const locateUser = () => {
+    if (map) {
+      map.flyTo({
+        center: userPosition,
+        zoom: 14,
+        essential: true, // This ensures the zoom is animated
+      });
+    }
+  };
+
   ////////////////////////// Effects! //////////////////////////
   // map init and user marker placement
   useEffect(() => {
-    const initializeMap = () => {
-      const mapInstance = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: "mapbox://styles/mapbox/streets-v11",
-        center: userPosition,
-        zoom: 12,
-      });
-      mapInstance.on("load", () => {
-        const geojsonData = {
-          type: "FeatureCollection",
-          features: seedData,
-        };
-        // was getting too many webGl contexts made. so adding this check to prevent that.
-        // will revisit later to see if it's still needed.
-        if (!mapInstance.getSource("events")) {
-          mapInstance.addSource("events", {
-            type: "geojson",
-            data: geojsonData,
-            cluster: true,
-            clusterMaxZoom: 14,
-            clusterRadius: 50,
-          });
-        }
-
-        if (!mapInstance.getLayer("clusters")) {
-          mapInstance.addLayer({
-            id: "clusters",
-            type: "circle",
-            source: "events",
-            filter: ["has", "point_count"],
-            paint: {
-              "circle-color": [
-                "step",
-                ["get", "point_count"],
-                "#51bbd6",
-                100,
-                "#f1f075",
-                750,
-                "#f28cb1",
-              ],
-              "circle-radius": [
-                "step",
-                ["get", "point_count"],
-                20,
-                100,
-                30,
-                750,
-                40,
-              ],
-            },
-          });
-        }
-
-        if (!mapInstance.getLayer("cluster-count")) {
-          mapInstance.addLayer({
-            id: "cluster-count",
-            type: "symbol",
-            source: "events",
-            filter: ["has", "point_count"],
-            layout: {
-              "text-field": "{point_count_abbreviated}",
-              "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-              "text-size": 12,
-            },
-          });
-        }
-
-        if (!mapInstance.getLayer("unclustered-point")) {
-          mapInstance.addLayer({
-            id: "unclustered-point",
-            type: "circle",
-            source: "events",
-            filter: ["!", ["has", "point_count"]],
-            paint: {
-              "circle-color": "#11b4da",
-              "circle-radius": 8,
-              "circle-stroke-width": 1,
-              "circle-stroke-color": "#fff",
-            },
-          });
-        }
-
-        // cluster click event
-        mapInstance.on("click", "clusters", (e) => {
-          const features = mapInstance.queryRenderedFeatures(e.point, {
-            layers: ["clusters"],
-          });
-          const clusterId = features[0].properties.cluster_id;
-          mapInstance
-            .getSource("events")
-            .getClusterExpansionZoom(clusterId, (err, zoom) => {
-              if (err) return;
-              mapInstance.easeTo({
-                center: features[0].geometry.coordinates,
-                zoom,
-              });
-            });
-        });
-
-        // Unclustered point click event
-        mapInstance.on("click", "unclustered-point", (e) => {
-          const {
-            eventName,
-            eventType,
-            description,
-            startTime,
-            endTime,
-            weather,
-          } = e.features[0].properties;
-          const coordinates = e.features[0].geometry.coordinates.slice();
-
-          new mapboxgl.Popup()
-            .setLngLat(coordinates)
-            .setHTML(
-              `
-              <h3>${eventName}</h3>
-              <p><strong>Type:</strong> ${eventType}</p>
-              <p><strong>Description:</strong> ${description}</p>
-              <p><strong>Start Time:</strong> ${startTime}</p>
-              <p><strong>End Time:</strong> ${endTime}</p>
-              <p><strong>Weather:</strong> ${weather}</p>
-            `
-            )
-            .addTo(mapInstance);
-        });
-
-        // user marker!
-        // new mapboxgl.Marker({
-        //   color: "#ff0000",
-        // })
-        //   .setLngLat(userPosition)
-        //   .setPopup(new mapboxgl.Popup().setHTML("<h3>Current Location</h3>"))
-        //   .addTo(mapInstance);
-      });
-
-      setMap(mapInstance);
-
-      return () => {
-        // cleanup map on unmount
-        mapInstance.remove();
-      };
-    };
-
     if (!map) {
-      initializeMap();
+      // cleaning up code cause this goto too large
+      initMap(seedData, mapContainerRef, userPosition, setMap);
     }
   }, [seedData]);
 
@@ -230,7 +99,7 @@ const MapComponent = () => {
         const to = turf.point(coords);
         const distance = turf.distance(from, to, { units: "miles" });
 
-        // Apply filters based on inputs
+        // apply filters
         return (
           distance <= maxDistance &&
           (selectedType === "All" || eventType === selectedType) &&
@@ -247,17 +116,18 @@ const MapComponent = () => {
       };
     };
 
-    // Update the GeoJSON source with filtered data
+    // update source with filtered data
     if (map.isStyleLoaded() && map.getSource("events")) {
       map.getSource("events").setData(getFilteredGeoJSON());
     }
 
+    // update mouse cursor on hover
     map.on("mouseenter", "clusters", () => {
       map.getCanvas().style.cursor = "pointer";
     });
 
     map.on("mouseleave", "clusters", () => {
-      map.getCanvas().style.cursor = ""; // Resets to default cursor
+      map.getCanvas().style.cursor = "";
     });
 
     map.on("mouseenter", "unclustered-point", () => {
@@ -265,7 +135,7 @@ const MapComponent = () => {
     });
 
     map.on("mouseleave", "unclustered-point", () => {
-      map.getCanvas().style.cursor = ""; // Resets to default cursor
+      map.getCanvas().style.cursor = "";
     });
 
     return () => {
@@ -295,6 +165,7 @@ const MapComponent = () => {
         showFilters={showFilters}
         toggleRain={toggleRain}
         isRaining={showRain}
+        locateUser={locateUser}
       />
 
       {/* contents of sidebar filters */}
