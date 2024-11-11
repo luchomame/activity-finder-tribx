@@ -1,7 +1,7 @@
 {
-    "rawDataCSV": "data/NYC_Permitted_Event_Information_-_Historical_20241028.csv",
-    "city": "New York",
-    "state": "New York",
+    "rawDataCSV": "dataserver/data/NYC_Permitted_Event_Information_-_Historical_20241028.csv",
+    "city": "NewYork",
+    "state": "NewYork",
     "csvMapping": [
       {"eventName": "Event Name", "udf": null},
       {"eventDesc": "Event Name", "udf": null},

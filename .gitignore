@@ -2,3 +2,7 @@
 *.pyc
 *.db
 dataserver/data/NYC_Permitted_Event_Information_-_Historical_20241028.csv
+/iframe_figures
+/.ipynb_checkpoints
+/integration/.ipynb_checkpoints
+/integration
