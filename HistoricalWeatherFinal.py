@@ -1,9 +1,9 @@
 import requests
-from datetime import datetime
+import json
 
-def fetch_weather(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
+def fetch_weather_for_hour_as_json(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
     """
-    Fetch weather data for a specific latitude, longitude, date, and hour.
+    Fetch weather data for a specific latitude, longitude, date, and hour, and return it as JSON.
     Args:
         lat (float): Latitude of the location.
         lon (float): Longitude of the location.
@@ -12,8 +12,8 @@ def fetch_weather(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
         timezone (str): Timezone for the data.
         precipitation_threshold (float): Threshold for precipitation (default: 1.0mm).
     Returns:
-        dict: Weather data including inputs (lat, lon, date, hour), temperature, precipitation,
-              and whether precipitation exceeds the threshold.
+        str: JSON string with weather data including inputs (lat, lon, date, hour), temperature, precipitation,
+             and whether precipitation exceeds the threshold.
     """
     base_url = "https://archive-api.open-meteo.com/v1/archive"
     params = {
@@ -35,31 +35,21 @@ def fetch_weather(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
             temperature = hourly_data['temperature_2m'][hour]
             precipitation = hourly_data['precipitation'][hour]
             exceeds_threshold = precipitation > precipitation_threshold
-            return {
+
+            # Build the result as a dictionary
+            result = {
                 "latitude": lat,
                 "longitude": lon,
                 "date": date,
                 "hour": hour,
                 "temperature": temperature,
                 "precipitation": precipitation,
-                "rain": exceeds_threshold
+                "exceeds_threshold": exceeds_threshold
             }
+
+            # Return as a JSON string
+            return json.dumps(result)
         except IndexError:
-            return {"error": "Invalid hour specified or no data available for this hour."}
+            return json.dumps({"error": "Invalid hour specified or no data available for this hour."})
     else:
-        return {"error": f"Failed to fetch data. Status code: {response.status_code}"}
-
-
-
-###################################################################################################
-#Implementation
-
-latitude = 51.5074  # Latitude for London
-longitude = -0.1278  # Longitude for London
-date = "2023-11-15"  # Example date
-hour = 15  # Example hour (3 PM)
-timezone = "Europe/London"
-
-
-fetch_weather(latitude, longitude, date, hour, timezone)
-
+        return json.dumps({"error": f"Failed to fetch data. Status code: {response.status_code}"})
