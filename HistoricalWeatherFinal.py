@@ -1,7 +1,7 @@
 import requests
 from datetime import datetime
 
-def fetch_weather_for_hour_with_threshold(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
+def fetch_weather(lat, lon, date, hour, timezone, precipitation_threshold=1.0):
     """
     Fetch weather data for a specific latitude, longitude, date, and hour.
     Args:
@@ -12,7 +12,8 @@ def fetch_weather_for_hour_with_threshold(lat, lon, date, hour, timezone, precip
         timezone (str): Timezone for the data.
         precipitation_threshold (float): Threshold for precipitation (default: 1.0mm).
     Returns:
-        dict: Weather data including temperature, precipitation, and whether precipitation exceeds the threshold.
+        dict: Weather data including inputs (lat, lon, date, hour), temperature, precipitation,
+              and whether precipitation exceeds the threshold.
     """
     base_url = "https://archive-api.open-meteo.com/v1/archive"
     params = {
@@ -33,16 +34,21 @@ def fetch_weather_for_hour_with_threshold(lat, lon, date, hour, timezone, precip
             # Extract data for the specific hour
             temperature = hourly_data['temperature_2m'][hour]
             precipitation = hourly_data['precipitation'][hour]
-            rain = precipitation > precipitation_threshold
+            exceeds_threshold = precipitation > precipitation_threshold
             return {
+                "latitude": lat,
+                "longitude": lon,
+                "date": date,
+                "hour": hour,
                 "temperature": temperature,
                 "precipitation": precipitation,
-                "rain": rain
+                "rain": exceeds_threshold
             }
         except IndexError:
             return {"error": "Invalid hour specified or no data available for this hour."}
     else:
         return {"error": f"Failed to fetch data. Status code: {response.status_code}"}
+
 
 
 ###################################################################################################
@@ -55,4 +61,5 @@ hour = 15  # Example hour (3 PM)
 timezone = "Europe/London"
 
 
-fetch_weather_for_hour_with_threshold(latitude, longitude, date, hour, timezone)
+fetch_weather(latitude, longitude, date, hour, timezone)
+
