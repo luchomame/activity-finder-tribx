@@ -44,7 +44,7 @@ def fetch_weather_for_hour_as_json(lat, lon, date, hour, timezone, precipitation
                 "hour": hour,
                 "temperature": temperature,
                 "precipitation": precipitation,
-                "exceeds_threshold": exceeds_threshold
+                "rain": exceeds_threshold
             }
 
             # Return as a JSON string
