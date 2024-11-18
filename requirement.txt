@@ -1,4 +1,0 @@
-pip install duckdb
-pip install geopy
-pip install pandas
-pip install nltk

@@ -13,3 +13,6 @@ class Event(BaseModel):
     eventState: Optional[str] = None
     eventZipCode: Optional[int] = None         # Zip code as integer
     eventAddress: Optional[str] = None
+    lookupAddress: Optional[str] = None
+    
+    
