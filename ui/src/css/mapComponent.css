@@ -1,0 +1,26 @@
+/* MapComponent.css */
+.map-component-parent {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+.map-container {
+  flex-grow: 1;
+  transition: margin-left 0.3s ease;
+  height: 100vh;
+  width: 100%;
+}
+
+/* controls transition when sidebar open */
+.map-container.shifted {
+  margin-left: 250px;
+}
+
+/* controls transition when sidebar closed */
+.map-container.default {
+  margin-left: 0;
+}
+
+.mapboxgl-marker {
+  cursor: pointer;
+}
