@@ -22,7 +22,7 @@ const MapComponent = () => {
   const [selectedDate, setSelectedDate] = useState("");
   const [maxDistance, setMaxDistance] = useState(10);
   const [selectedWeather, setSelectedWeather] = useState("All");
-  const [showRain, setShowRain] = useState(false); // adding rain animation
+  const [showRain, setShowRain] = useState(true); // adding rain animation
   const [map, setMap] = useState(null);
   const [markers, setMarkers] = useState([]); // prob no longer needed but will refactor later
 

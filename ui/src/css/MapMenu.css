@@ -29,7 +29,7 @@
 .locate-me-button {
   position: fixed;
   bottom: 5%;
-  left: 93%;
+  right: 5%;
   display: flex;
   align-items: center;
   justify-content: center;
