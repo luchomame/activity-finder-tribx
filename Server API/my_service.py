@@ -66,7 +66,8 @@ class MyService:
             FROM events_data.newyork_{year}
         )
         SELECT ny.event_name, ny.event_desc, ny.event_type, ny.event_start_time, ny.event_end_time,
-               lc.latitude AS lat, lc.longitude AS lon
+    ROUND(lc.latitude, 4) AS lat, 
+    ROUND(lc.longitude, 4) AS lon
         FROM deduplicated ny
         JOIN location_cache lc ON ny.lookup_address = lc.lookup_address
         WHERE ny.event_start_time <= CAST(? AS TIMESTAMP) 
