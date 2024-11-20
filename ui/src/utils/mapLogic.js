@@ -4,7 +4,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import * as turf from "@turf/turf";
 
 export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
-  console.log("initMap seedData", seedData);
+  // console.log("initMap seedData", seedData);
   const mapInstance = new mapboxgl.Map({
     container: mapContainerRef.current,
     style: "mapbox://styles/mapbox/streets-v11",

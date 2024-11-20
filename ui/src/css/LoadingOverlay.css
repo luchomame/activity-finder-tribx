@@ -1,0 +1,110 @@
+/* 
+Overlay with spinner and text 
+Default animation
+*/
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(255, 255, 255, 0.3);
+  border-top: 5px solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  margin-top: 20px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+overlay with map and pins
+custom animation
+*/
+
+.loading-text {
+  color: white;
+  font-size: 18px;
+  margin-top: 20px;
+}
+
+.map-icon {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.map-icon-svg {
+  font-size: 100px;
+  color: #2d89ef;
+}
+
+.pin {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: red;
+  border-radius: 50%;
+  transform: translateY(-100%);
+  opacity: 0;
+  animation: dropPin 3s ease-in-out infinite;
+}
+
+.pin1 {
+  left: 5%;
+  animation-delay: 0s;
+}
+
+.pin2 {
+  left: 45%;
+  animation-delay: 1s;
+}
+
+.pin3 {
+  right: 5%;
+  animation-delay: 2s;
+}
+
+/* Keyframes for pin dropping */
+@keyframes dropPin {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

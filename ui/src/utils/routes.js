@@ -49,7 +49,7 @@ export const fetchEvents = async (boundary, userLocation, datetime) => {
 
     const events = formatGeoJSON(data.events);
 
-    console.log(events);
+    // console.log(events);
 
     return events;
   } catch (error) {
@@ -78,6 +78,59 @@ export const fetchEventCategories = async () => {
   }
 };
 
+export const runDBSCAN = async (datetime, maxDistanceMiles, userLocation) => {
+  const url = "http://127.0.0.1:5000/run-dbscan";
+
+  // user location is an array, make it a dict
+  userLocation = { lat: userLocation[1], lon: userLocation[0] };
+
+  const requestBody = {
+    datetime,
+    max_distance_miles: maxDistanceMiles,
+    user_location: userLocation,
+  };
+
+  console.log("DBSCAN Request:", requestBody);
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    // console.log("DBSCAN Results:", data);
+
+    return data;
+  } catch (error) {
+    console.error("Error running DBSCAN:", error);
+    throw error;
+  }
+};
+
 // console.log(await fetchEventCategories());
 
 // //////////////////////// testing ////////////////////////
+// (async () => {
+//   try {
+//     const datetime = "2024-07-24T10:00";
+//     const maxDistanceMiles = 10;
+//     const userLocation = { lat: 40.7000227, lon: -73.8566087 };
+
+//     const dbscanResults = await runDBSCAN(
+//       datetime,
+//       maxDistanceMiles,
+//       userLocation
+//     );
+//     console.log("DBSCAN Test Results:", dbscanResults);
+//   } catch (error) {
+//     console.error("Test failed:", error);
+//   }
+// })();
