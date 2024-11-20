@@ -23,6 +23,8 @@ const MapMenu = ({
   maxDistance,
   userPosition,
   handleDBSCAN,
+  isDBSCAN,
+  resetDBSCAN,
 }) => {
   const [loading, setLoading] = useState(false);
 
@@ -53,9 +55,12 @@ const MapMenu = ({
                 title={isRaining ? "Stop Rain" : "Start Rain"}
               />
             </button>
-            <button onClick={handleDBSCAN} className="menu-button">
+            <button
+              onClick={!isDBSCAN ? handleDBSCAN : resetDBSCAN}
+              className="menu-button"
+            >
               <FontAwesomeIcon
-                className="icon"
+                className={`icon ? ${isDBSCAN ? "selected" : ""}`}
                 icon={faUsersRectangle}
                 title="Run DBScan"
               />

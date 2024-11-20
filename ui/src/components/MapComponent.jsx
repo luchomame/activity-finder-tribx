@@ -31,6 +31,7 @@ const MapComponent = () => {
   const [map, setMap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [seedData, setSeedData] = useState([]);
+  const [isDBSCAN, setIsDBSCAN] = useState(false);
 
   ////////////////////////// Fetch Data! //////////////////////////
   useEffect(() => {
@@ -60,12 +61,34 @@ const MapComponent = () => {
       // always setting to max distance. can filter via UI
       const result = await runDBSCAN(selectedDate, MAXDISTANCE, USERPOSITION);
       setSeedData(result);
+      setIsDBSCAN(true);
     } catch (error) {
       console.error("Error running DBSCAN:", error);
     } finally {
       setLoading(false);
     }
   };
+
+  // adding this to reset data if not DBSCAN
+  const resetMarkers = () => {
+    setIsDBSCAN(false); // Disable DBSCAN mode
+  };
+
+  // reset markers if not DBSCAN
+  useEffect(() => {
+    if (!isDBSCAN) {
+      // reset clusterID in markers
+      const updatedData = seedData.map((feature) => ({
+        ...feature,
+        properties: {
+          ...feature.properties,
+          clusterId: null,
+        },
+      }));
+
+      setSeedData(updatedData);
+    }
+  }, [isDBSCAN]);
 
   ////////////////////////// Filters! //////////////////////////
   const toggleFilters = () => setShowFilters((prev) => !prev);
@@ -207,6 +230,8 @@ const MapComponent = () => {
           maxDistance={maxDistance}
           userPosition={USERPOSITION}
           handleDBSCAN={handleDBSCAN}
+          isDBSCAN={isDBSCAN}
+          resetDBSCAN={resetMarkers}
         />
 
         {/* contents of sidebar filters */}
