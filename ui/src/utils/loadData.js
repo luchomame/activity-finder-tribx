@@ -16,6 +16,7 @@ export const formatGeoJSON = (data = seedData) => {
       startTime: event.startTime,
       endTime: event.endTime,
       weather: event.weather || "Rain",
+      clusterId: event.clusterId || null,
     },
   }));
 };

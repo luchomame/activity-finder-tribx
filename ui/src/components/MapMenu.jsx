@@ -22,21 +22,9 @@ const MapMenu = ({
   selectedDate,
   maxDistance,
   userPosition,
+  handleDBSCAN,
 }) => {
   const [loading, setLoading] = useState(false);
-
-  const handleDBSCAN = async () => {
-    try {
-      setLoading(true);
-      const result = await runDBSCAN(selectedDate, maxDistance, userPosition);
-      console.log("DBSCAN Results:", result);
-      // Handle the result (e.g., update your map or state)
-    } catch (error) {
-      console.error("Error running DBSCAN:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <>

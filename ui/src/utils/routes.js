@@ -2,6 +2,20 @@
 import { getBoundingBox } from "./distanceCalc.js";
 import { formatGeoJSON } from "./loadData.js";
 
+const formatAPIResponse = (data) => {
+  data.events = data.events.map((event) => ({
+    eventName: event.event_name,
+    eventType: event.event_type,
+    coordinates: [event.coordinates.lat, event.coordinates.lon],
+    description: event.event_desc,
+    startTime: new Date(event.start_time).toISOString().slice(0, 16),
+    endTime: new Date(event.end_time).toISOString().slice(0, 16),
+    clusterId: event.cluster_id || null,
+  }));
+
+  return data;
+};
+
 export const fetchEvents = async (boundary, userLocation, datetime) => {
   const url = new URL("http://127.0.0.1:5000/get-events");
 
@@ -17,35 +31,10 @@ export const fetchEvents = async (boundary, userLocation, datetime) => {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
-    const data = await response.json();
-    // transform coordinates to [longitude, latitude] format
-    // data.events = data.events.map((event) => ({
-    //   ...event,
-    //   coordinates: [event.coordinates.lat, event.coordinates.lon],
-    // }));
+    var data = await response.json();
 
     // transform snake_case to camelCase and adjust coordinates
-    data.events = data.events.map((event) => ({
-      eventName: event.event_name,
-      eventType: event.event_type,
-      coordinates: [event.coordinates.lat, event.coordinates.lon],
-      description: event.event_desc,
-      startTime: new Date(event.start_time).toISOString().slice(0, 16),
-      endTime: new Date(event.end_time).toISOString().slice(0, 16),
-    }));
-
-    /* assume each event has the same weather 
-    weather is an object at the same level as events array 
-    example
-      "weather": {
-        "date": "2024-11-05",
-        "latitude": 51.504,
-        "longitude": -0.1,
-        "precipitation": 0,
-        "rain": false,
-        "temperature": 11.6
-    }
- */
+    data = formatAPIResponse(data);
 
     const events = formatGeoJSON(data.events);
 
@@ -105,10 +94,13 @@ export const runDBSCAN = async (datetime, maxDistanceMiles, userLocation) => {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
-    const data = await response.json();
-    // console.log("DBSCAN Results:", data);
+    var data = await response.json();
 
-    return data;
+    data = formatAPIResponse(data);
+    const events = formatGeoJSON(data.events);
+    console.log("data.events", data.events);
+    console.log("events", events);
+    return events;
   } catch (error) {
     console.error("Error running DBSCAN:", error);
     throw error;

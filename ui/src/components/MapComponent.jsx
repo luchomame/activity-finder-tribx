@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import { formatGeoJSON } from "../utils/loadData";
-import { fetchEvents } from "../utils/routes";
+import { fetchEvents, runDBSCAN } from "../utils/routes";
 import Sidebar from "./Sidebar";
 import MapMenu from "./MapMenu";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -15,22 +15,17 @@ import LoadingOverlay from "./LoadingOverlay";
 mapboxgl.accessToken =
   "pk.eyJ1IjoibHVjaG9tYW1lIiwiYSI6ImNtMzh1aDhzODBrOGgyam45NGxkMG1sNXUifQ.cWyumaMAvhuPX18bmkkWpQ";
 
-const userPosition = [-73.8566087, 40.7000227]; //longitude, latitude cause mapbox is weird
-const defaultDate = "2023-07-24T10:00";
-const defaultDistance = 100;
-const seedData = await fetchEvents(
-  defaultDistance,
-  { lat: userPosition[1], lon: userPosition[0] },
-  defaultDate
-);
+const USERPOSITION = [-73.8566087, 40.7000227]; //longitude, latitude cause mapbox is weird
+const DEFAULTDATE = "2023-07-24T10:00";
+const MAXDISTANCE = 100;
 
 const MapComponent = () => {
   const mapContainerRef = useRef(null);
   // const userPosition = [-0.1, 51.504]; //longitude, latitude cause mapbox is weird
   const [showFilters, setShowFilters] = useState(false);
   const [selectedType, setSelectedType] = useState("All");
-  const [selectedDate, setSelectedDate] = useState(defaultDate);
-  const [maxDistance, setMaxDistance] = useState(defaultDistance);
+  const [selectedDate, setSelectedDate] = useState(DEFAULTDATE);
+  const [maxDistance, setMaxDistance] = useState(MAXDISTANCE);
   const [selectedWeather, setSelectedWeather] = useState("All");
   const [showRain, setShowRain] = useState(false); // adding rain animation
   const [map, setMap] = useState(null);
@@ -43,9 +38,9 @@ const MapComponent = () => {
       try {
         setLoading(true);
         const data = await fetchEvents(
-          defaultDistance,
-          { lat: userPosition[1], lon: userPosition[0] },
-          defaultDate
+          MAXDISTANCE,
+          { lat: USERPOSITION[1], lon: USERPOSITION[0] },
+          DEFAULTDATE
         );
         setSeedData(data);
       } catch (error) {
@@ -57,6 +52,20 @@ const MapComponent = () => {
 
     fetchData();
   }, []); // don't make it dependent on anything. this will be called only once on mount
+
+  ////////////////////////// DBSCAN //////////////////////////
+  const handleDBSCAN = async () => {
+    try {
+      setLoading(true);
+      // always setting to max distance. can filter via UI
+      const result = await runDBSCAN(selectedDate, MAXDISTANCE, USERPOSITION);
+      setSeedData(result);
+    } catch (error) {
+      console.error("Error running DBSCAN:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   ////////////////////////// Filters! //////////////////////////
   const toggleFilters = () => setShowFilters((prev) => !prev);
@@ -100,7 +109,7 @@ const MapComponent = () => {
   const locateUser = () => {
     if (map) {
       map.flyTo({
-        center: userPosition,
+        center: USERPOSITION,
         zoom: 14,
         essential: true, // This ensures the zoom is animated
       });
@@ -110,23 +119,32 @@ const MapComponent = () => {
   ////////////////////////// Map Initialization //////////////////////////
   // map init and user marker placement
   useEffect(() => {
-    if (!map && seedData.length > 0) {
-      // cleaning up code cause this goto too large
-      initMap(seedData, mapContainerRef, userPosition, setMap);
+    if (!map) {
+      initMap(seedData, mapContainerRef, USERPOSITION, setMap);
+    } else if (seedData.length > 0) {
+      // adding this to prevent duplicate map layers.
+      // Essentially, the !map check above won't update the map if seed data changes.
+      // need to just update the data source instead of re-adding the whole thing.
+      if (map.isStyleLoaded() && map.getSource("events")) {
+        map.getSource("events").setData({
+          type: "FeatureCollection",
+          features: seedData,
+        });
+      }
     }
   }, [seedData]);
 
   ////////////////////////// Filtering Data //////////////////////////
   useEffect(() => {
     if (!map) return;
-
+    console.log(seedData);
     const filteredJson = getFilteredGeoJSON(
       seedData,
       maxDistance,
       selectedType,
       selectedWeather,
       selectedDate,
-      userPosition
+      USERPOSITION
     );
 
     // update source with filtered data
@@ -187,7 +205,8 @@ const MapComponent = () => {
           locateUser={locateUser}
           selectedDate={selectedDate}
           maxDistance={maxDistance}
-          userPosition={userPosition}
+          userPosition={USERPOSITION}
+          handleDBSCAN={handleDBSCAN}
         />
 
         {/* contents of sidebar filters */}
