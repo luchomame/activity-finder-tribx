@@ -90,7 +90,7 @@ export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
             "#3357FF", // cluster 3 -> Blue
             4,
             "#FF33A1", // cluster 4 -> Pink
-            "#11b4da", // default (unclustered) -> Gray
+            "#11b4da", // default
           ],
           "circle-radius": 8,
           "circle-stroke-width": 1,

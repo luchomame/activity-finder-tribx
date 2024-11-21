@@ -98,8 +98,6 @@ export const runDBSCAN = async (datetime, maxDistanceMiles, userLocation) => {
 
     data = formatAPIResponse(data);
     const events = formatGeoJSON(data.events);
-    console.log("data.events", data.events);
-    console.log("events", events);
     return events;
   } catch (error) {
     console.error("Error running DBSCAN:", error);

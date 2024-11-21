@@ -8,23 +8,21 @@ import {
   faUmbrella,
   faLocation,
   faUsersRectangle,
+  faList,
 } from "@fortawesome/free-solid-svg-icons";
-import { runDBSCAN } from "../utils/routes";
 import LoadingOverlay from "./LoadingOverlay";
 import "../css/MapMenu.css";
 
 const MapMenu = ({
-  onToggle,
+  onFilterToggle,
   showFilters,
   toggleRain,
   isRaining,
   locateUser,
-  selectedDate,
-  maxDistance,
-  userPosition,
   handleDBSCAN,
   isDBSCAN,
   resetDBSCAN,
+  toggleSlider,
 }) => {
   const [loading, setLoading] = useState(false);
 
@@ -36,14 +34,22 @@ const MapMenu = ({
       <div className="map-menu">
         {!showFilters && (
           <>
-            <button className="menu-button" onClick={onToggle}>
-              <FontAwesomeIcon icon={faBars} className="icon" />
+            <button className="menu-button" onClick={onFilterToggle}>
+              <FontAwesomeIcon
+                icon={faBars}
+                className="icon"
+                title="Show Filters"
+              />
             </button>
             <button className="menu-button">
-              <FontAwesomeIcon icon={faStar} className="icon" />
+              <FontAwesomeIcon
+                icon={faStar}
+                className="icon"
+                title="Favorites"
+              />
             </button>
             <button className="menu-button">
-              <FontAwesomeIcon className="icon" icon={faCog} />
+              <FontAwesomeIcon className="icon" icon={faCog} title="Settings" />
             </button>
 
             {/*  toggle Rain!! */}
@@ -65,13 +71,18 @@ const MapMenu = ({
                 title="Run DBScan"
               />
             </button>
-
-            {/* Locate Me Button */}
-            <div onClick={locateUser} className="locate-me-button ">
-              <FontAwesomeIcon icon={faLocation} className="locate-me-icon" />
-            </div>
           </>
         )}
+
+        {/* Slider Button */}
+        <div onClick={toggleSlider} className="slider-button">
+          <FontAwesomeIcon icon={faList} className="locate-me-icon" />
+        </div>
+
+        {/* Locate Me Button */}
+        <div onClick={locateUser} className="locate-me-button">
+          <FontAwesomeIcon icon={faLocation} className="locate-me-icon" />
+        </div>
       </div>
     </>
   );

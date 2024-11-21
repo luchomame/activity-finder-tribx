@@ -10,6 +10,7 @@ import "../css/Rain.css";
 import "../css/MapComponent.css";
 import { initMap, getFilteredGeoJSON } from "../utils/mapLogic";
 import LoadingOverlay from "./LoadingOverlay";
+import EventSlider from "./EventSlider"; // Import the new component
 
 // couldn't get .env to work. react requires one thing, vite the other. driving me fucking nuts.
 mapboxgl.accessToken =
@@ -32,6 +33,7 @@ const MapComponent = () => {
   const [loading, setLoading] = useState(false);
   const [seedData, setSeedData] = useState([]);
   const [isDBSCAN, setIsDBSCAN] = useState(false);
+  const [showSlider, setShowSlider] = useState(false);
 
   ////////////////////////// Fetch Data! //////////////////////////
   useEffect(() => {
@@ -54,6 +56,24 @@ const MapComponent = () => {
     fetchData();
   }, []); // don't make it dependent on anything. this will be called only once on mount
 
+  ////////////////////////// Map Initialization //////////////////////////
+  // map init and user marker placement
+  useEffect(() => {
+    if (!map) {
+      initMap(seedData, mapContainerRef, USERPOSITION, setMap);
+    } else if (seedData.length > 0) {
+      // adding this to prevent duplicate map layers.
+      // Essentially, the !map check above won't update the map if seed data changes.
+      // need to just update the data source instead of re-adding the whole thing.
+      if (map.isStyleLoaded() && map.getSource("events")) {
+        map.getSource("events").setData({
+          type: "FeatureCollection",
+          features: seedData,
+        });
+      }
+    }
+  }, [seedData]);
+
   ////////////////////////// DBSCAN //////////////////////////
   const handleDBSCAN = async () => {
     try {
@@ -69,15 +89,13 @@ const MapComponent = () => {
     }
   };
 
-  // adding this to reset data if not DBSCAN
+  // reset markers if not DBSCAN
   const resetMarkers = () => {
-    setIsDBSCAN(false); // Disable DBSCAN mode
+    setIsDBSCAN(false);
   };
 
-  // reset markers if not DBSCAN
   useEffect(() => {
     if (!isDBSCAN) {
-      // reset clusterID in markers
       const updatedData = seedData.map((feature) => ({
         ...feature,
         properties: {
@@ -89,16 +107,6 @@ const MapComponent = () => {
       setSeedData(updatedData);
     }
   }, [isDBSCAN]);
-
-  ////////////////////////// Filters! //////////////////////////
-  const toggleFilters = () => setShowFilters((prev) => !prev);
-
-  const clearFilters = () => {
-    setSelectedType("All");
-    setSelectedDate("");
-    setMaxDistance(10);
-    setSelectedWeather("All");
-  };
 
   ////////////////////////// Rain! //////////////////////////
   const toggleRain = () => {
@@ -139,28 +147,18 @@ const MapComponent = () => {
     }
   };
 
-  ////////////////////////// Map Initialization //////////////////////////
-  // map init and user marker placement
-  useEffect(() => {
-    if (!map) {
-      initMap(seedData, mapContainerRef, USERPOSITION, setMap);
-    } else if (seedData.length > 0) {
-      // adding this to prevent duplicate map layers.
-      // Essentially, the !map check above won't update the map if seed data changes.
-      // need to just update the data source instead of re-adding the whole thing.
-      if (map.isStyleLoaded() && map.getSource("events")) {
-        map.getSource("events").setData({
-          type: "FeatureCollection",
-          features: seedData,
-        });
-      }
-    }
-  }, [seedData]);
+  ////////////////////////// Filters! //////////////////////////
+  const toggleFilters = () => setShowFilters((prev) => !prev);
 
-  ////////////////////////// Filtering Data //////////////////////////
+  const clearFilters = () => {
+    setSelectedType("All");
+    setSelectedDate("");
+    setMaxDistance(10);
+    setSelectedWeather("All");
+  };
+
   useEffect(() => {
     if (!map) return;
-    console.log(seedData);
     const filteredJson = getFilteredGeoJSON(
       seedData,
       maxDistance,
@@ -200,6 +198,11 @@ const MapComponent = () => {
     };
   }, [map, maxDistance, selectedType, selectedDate, selectedWeather]);
 
+  ////////////////////////// Slider //////////////////////////
+  const toggleSlider = () => {
+    setShowSlider((prev) => !prev);
+  };
+
   ////////////////////////// Rendering! //////////////////////////
   return (
     <>
@@ -221,17 +224,15 @@ const MapComponent = () => {
 
         {/* filter menu toggle */}
         <MapMenu
-          onToggle={toggleFilters}
+          onFilterToggle={toggleFilters}
           showFilters={showFilters}
           toggleRain={toggleRain}
           isRaining={showRain}
           locateUser={locateUser}
-          selectedDate={selectedDate}
-          maxDistance={maxDistance}
-          userPosition={USERPOSITION}
           handleDBSCAN={handleDBSCAN}
           isDBSCAN={isDBSCAN}
           resetDBSCAN={resetMarkers}
+          toggleSlider={toggleSlider}
         />
 
         {/* contents of sidebar filters */}
@@ -249,8 +250,13 @@ const MapComponent = () => {
           clearFilters={clearFilters}
         />
 
-        {/* no transition side bar */}
-        {/* <div ref={mapContainerRef} style={{ height: "100vh", width: "100%" }} /> */}
+        {/* Event Slider */}
+        <EventSlider
+          map={map}
+          events={seedData}
+          showSlider={showSlider}
+          toggleSlider={toggleSlider}
+        />
 
         {/* transition sidebar  */}
         <div
