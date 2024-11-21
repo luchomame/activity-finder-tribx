@@ -1,6 +1,7 @@
 import time 
 from dataserver.datastore.Color import Color
 
+# python executes wrapper function returned from decorator function call
 def record_time(func):
     def mywrapper(*args,**kwargs):
         start_time=time.time()
