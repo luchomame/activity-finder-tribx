@@ -1,8 +1,9 @@
 // utils/loadData.js
 import { seedData } from "../data.js";
 
-export const formatGeoJSON = () => {
-  return seedData.map((event) => ({
+// use data passed in or default to seedData
+export const formatGeoJSON = (data = seedData) => {
+  return data.map((event) => ({
     type: "Feature",
     geometry: {
       type: "Point",
@@ -14,7 +15,8 @@ export const formatGeoJSON = () => {
       description: event.description,
       startTime: event.startTime,
       endTime: event.endTime,
-      weather: event.weather,
+      weather: event.weather || "Rain",
+      clusterId: event.clusterId || null,
     },
   }));
 };

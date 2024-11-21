@@ -4,6 +4,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import * as turf from "@turf/turf";
 
 export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
+  // console.log("initMap seedData", seedData);
   const mapInstance = new mapboxgl.Map({
     container: mapContainerRef.current,
     style: "mapbox://styles/mapbox/streets-v11",
@@ -78,7 +79,19 @@ export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
         source: "events",
         filter: ["!", ["has", "point_count"]],
         paint: {
-          "circle-color": "#11b4da",
+          "circle-color": [
+            "match",
+            ["get", "clusterId"], // get the clusterId property
+            1,
+            "#FF5733", // cluster 1 -> Red
+            2,
+            "#33FF57", // cluster 2 -> Green
+            3,
+            "#3357FF", // cluster 3 -> Blue
+            4,
+            "#FF33A1", // cluster 4 -> Pink
+            "#11b4da", // default
+          ],
           "circle-radius": 8,
           "circle-stroke-width": 1,
           "circle-stroke-color": "#fff",
@@ -105,9 +118,19 @@ export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
 
     // single event point click event
     mapInstance.on("click", "unclustered-point", (e) => {
-      const { eventName, eventType, description, startTime, endTime, weather } =
-        e.features[0].properties;
+      const {
+        eventName,
+        eventType,
+        description,
+        startTime,
+        endTime,
+        weather,
+        clusterId,
+      } = e.features[0].properties;
       const coordinates = e.features[0].geometry.coordinates.slice();
+      const clusterIdHTML = clusterId
+        ? `<p><strong>Cluster ID:</strong> ${clusterId}</p>`
+        : "";
 
       new mapboxgl.Popup()
         .setLngLat(coordinates)
@@ -125,6 +148,8 @@ export const initMap = (seedData, mapContainerRef, userPosition, setMap) => {
               })
               .toFixed(2)
               .toString()} miles</p>
+            ${clusterIdHTML}
+
           `
         )
         .addTo(mapInstance);

@@ -1,7 +1,8 @@
-// src/Sidebar.jsx
-import React, { useEffect, useRef } from "react";
+// src/components/Sidebar.jsx
+import React, { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { fetchEventCategories } from "../utils/routes.js";
 import "../css/Sidebar.css";
 
 const Sidebar = ({
@@ -18,8 +19,24 @@ const Sidebar = ({
   clearFilters,
 }) => {
   const sidebarRef = useRef(null);
+  const [categories, setCategories] = useState([]);
 
-  // Function to handle clicks outside the sidebar
+  // fetch categories on mount
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const data = await fetchEventCategories();
+        const categoryNames = data.map((item) => item.category);
+        setCategories(categoryNames);
+      } catch (error) {
+        console.error("Error loading event categories:", error);
+      }
+    };
+
+    loadCategories();
+  }, []); // leave this empty so it only runs once and doesn't have any dependencies
+
+  // handle clicks outside the sidebar
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
@@ -33,7 +50,7 @@ const Sidebar = ({
       document.removeEventListener("mousedown", handleClickOutside);
     }
 
-    // Cleanup on unmount or when showFilters changes
+    // cleanup
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -67,15 +84,18 @@ const Sidebar = ({
             onChange={(e) => setSelectedType(e.target.value)}
           >
             <option value="All">All</option>
-            <option value="Outdoor">Outdoor</option>
-            <option value="Indoor">Indoor</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
           </select>
 
           <label>Date:</label>
           <input
             className="date-input"
             type="date"
-            value={selectedDate}
+            value={selectedDate.split("T")[0]}
             onChange={(e) => setSelectedDate(e.target.value)}
           />
 
@@ -85,6 +105,7 @@ const Sidebar = ({
             onChange={(e) => setMaxDistance(Number(e.target.value))}
             className="filter-select"
           >
+            <option value="30">None</option>
             <option value="5">5 miles</option>
             <option value="10">10 miles</option>
             <option value="25">25 miles</option>

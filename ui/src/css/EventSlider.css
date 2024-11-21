@@ -1,0 +1,55 @@
+/* Sliding Panel */
+.slider-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 80%;
+  height: 40%;
+  background: rgba(255, 255, 255, 0.9); /* Semi-transparent background */
+  overflow-y: auto; /* Make it scrollable */
+  z-index: 2; /* Above the map */
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+  padding: 5%;
+  margin: 0 5%;
+  border-radius: 8px;
+}
+
+/* Event List */
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.event-item {
+  padding: 3%;
+  margin: 1% 0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #f9f9f9;
+  transition: background 0.3s;
+}
+
+.event-item:hover {
+  background: #eaeaea;
+}
+
+/* Slider Toggle Button */
+.slider-toggle {
+  position: absolute;
+  bottom: 52%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: #007acc;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.slider-toggle:hover {
+  background: #005fa3;
+}
