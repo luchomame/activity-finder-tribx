@@ -37,17 +37,24 @@ def split_dataset(inputs, labels, train_ratio=0.8):
 ## REference 
 class MultiLabelClass(nn.Module):
     
-    def __init__(self,input_size=768,hidden_size=(),output_size=24):
+    def __init__(self,input_size=768,hidden_size=(),output_size=33):
         super().__init__() ## Calling helps you get more features from the basse class
         self.input_layer=nn.Linear(input_size,512)
         self.hidden_layer=nn.Linear(512,256)
-        self.output=nn.Linear(256,output_size)
+        self.hidden_layer_1=nn.Linear(256,128)
+        self.output=nn.Linear(128,output_size)
         self.relu = nn.ReLU()
+        self.dropout = nn.Dropout(p=0.3) 
         self.sigmoid = nn.Sigmoid()
+        
         
     def forward(self, x):
         x = self.relu(self.input_layer(x))
+        x = self.dropout(x) 
         x = self.relu(self.hidden_layer(x))
+        x = self.dropout(x) 
+        x = self.relu(self.hidden_layer_1(x))
+        x = self.dropout(x) 
         x = self.sigmoid(self.output(x))
         return x
         

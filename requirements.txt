@@ -8,3 +8,4 @@ configparser
 torch
 numpy
 transformers
+scikit-learn
