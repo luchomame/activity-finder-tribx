@@ -10,7 +10,7 @@ import "../css/Rain.css";
 import "../css/MapComponent.css";
 import { initMap, getFilteredGeoJSON } from "../utils/mapLogic";
 import LoadingOverlay from "./LoadingOverlay";
-import EventSlider from "./EventSlider"; // Import the new component
+import EventSlider from "./EventSlider";
 
 // couldn't get .env to work. react requires one thing, vite the other. driving me fucking nuts.
 mapboxgl.accessToken =
@@ -63,7 +63,7 @@ const MapComponent = () => {
       initMap(seedData, mapContainerRef, USERPOSITION, setMap);
     } else if (seedData.length > 0) {
       // adding this to prevent duplicate map layers.
-      // Essentially, the !map check above won't update the map if seed data changes.
+      // essentially the !map check above won't update the map if seed data changes.
       // need to just update the data source instead of re-adding the whole thing.
       if (map.isStyleLoaded() && map.getSource("events")) {
         map.getSource("events").setData({
@@ -142,7 +142,7 @@ const MapComponent = () => {
       map.flyTo({
         center: USERPOSITION,
         zoom: 14,
-        essential: true, // This ensures the zoom is animated
+        essential: true, // ensures the zoom is animated
       });
     }
   };
@@ -250,7 +250,7 @@ const MapComponent = () => {
           clearFilters={clearFilters}
         />
 
-        {/* Event Slider */}
+        {/* event slider */}
         <EventSlider
           map={map}
           events={seedData}

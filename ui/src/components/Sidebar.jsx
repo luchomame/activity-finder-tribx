@@ -58,7 +58,7 @@ const Sidebar = ({
 
   return (
     <div ref={sidebarRef} className={`sidebar ${showFilters ? "open" : ""}`}>
-      {/* Close button */}
+      {/* close button */}
       <button
         onClick={toggleFilters}
         style={{
@@ -73,7 +73,7 @@ const Sidebar = ({
         <FontAwesomeIcon icon={faTimes} className="icon" />
       </button>
 
-      {/* Filter content */}
+      {/* filter content */}
       {showFilters && (
         <div>
           <h3>Filters</h3>

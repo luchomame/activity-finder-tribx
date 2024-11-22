@@ -17,7 +17,7 @@ const EventSlider = ({ map, events, showSlider, toggleSlider }) => {
 
   return (
     <div>
-      {/* Sliding Panel */}
+      {/* sliding panel */}
       {showSlider && (
         <div className="slider-panel">
           <ul className="event-list">
@@ -40,7 +40,7 @@ const EventSlider = ({ map, events, showSlider, toggleSlider }) => {
         </div>
       )}
 
-      {/* Toggle Button
+      {/* toggle button
       <button onClick={toggleSlider}>
         <FontAwesomeIcon icon={faList} />
       </button> */}

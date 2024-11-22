@@ -28,7 +28,7 @@ const MapMenu = ({
 
   return (
     <>
-      {/* Loading animation */}
+      {/* loading animation */}
       <LoadingOverlay message="Running DBSCAN..." showOverlay={loading} />
 
       <div className="map-menu">
@@ -74,12 +74,12 @@ const MapMenu = ({
           </>
         )}
 
-        {/* Slider Button */}
+        {/* slider button */}
         <div onClick={toggleSlider} className="slider-button">
           <FontAwesomeIcon icon={faList} className="locate-me-icon" />
         </div>
 
-        {/* Locate Me Button */}
+        {/* locate me button */}
         <div onClick={locateUser} className="locate-me-button">
           <FontAwesomeIcon icon={faLocation} className="locate-me-icon" />
         </div>

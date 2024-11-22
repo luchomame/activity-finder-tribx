@@ -1,6 +1,6 @@
 /* 
-Overlay with spinner and text 
-Default animation
+overlay with spinner and text 
+default animation
 */
 .loading-overlay {
   position: fixed;
@@ -93,7 +93,7 @@ custom animation
   animation-delay: 2s;
 }
 
-/* Keyframes for pin dropping */
+/* animation for pin dropping */
 @keyframes dropPin {
   0% {
     transform: translateY(-100%);

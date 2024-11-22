@@ -22,7 +22,7 @@ const LoadingOverlay = ({ message, showOverlay, mapInit = false }) => {
     );
   } else {
     return (
-      showOverlay && ( // Only show the overlay if showOverlay is true
+      showOverlay && ( // only show the overlay if showOverlay is true
         <div className="loading-overlay">
           <div className="loading-spinner"></div>
           <p className="loading-text">{message || "Loading..."}</p>
